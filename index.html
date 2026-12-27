@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2338">
+<title>トレイントイレ｜中央・総武線各駅停車</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --navy: #0f2338;
+    --navy-2: #1b3a57;
+    --yellow: #ffd735;
+    --yellow-soft: #ffe88a;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --ink: #10243a;
+    --muted: #68788b;
+    --line: #dde5ed;
+    --male: #1f6fd4;
+    --male-bg: #e9f2fd;
+    --female: #d6367f;
+    --female-bg: #fdebf3;
+    --green: #0a7d57;
+    --green-bg: #e4f6ee;
+    --current: #e0263c;
+    --near: #1262c5;
+
+    --s5: #0b7a4e; --s5bg: #cdeede;
+    --s4: #2f8a57; --s4bg: #e0f3e6;
+    --s3: #566d85; --s3bg: #e8eef4;
+    --s2: #a8640d; --s2bg: #ffeccf;
+    --s1: #b64412; --s1bg: #ffdcc4;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+    outline: 3px solid #4aa3e8;
+    outline-offset: 2px;
+}
+
+.wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 0 14px 60px;
+}
+
+/* ===== ヘッダ ===== */
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: var(--navy);
+    color: #fff;
+    border-bottom: 3px solid var(--yellow);
+}
+
+.topbar-inner {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--yellow);
+    color: var(--navy);
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 15px;
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+}
+
+.brandtext { min-width: 0; }
+
+.brandtext .ttl {
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    line-height: 1.2;
+}
+
+.brandtext .sub {
+    font-size: 10px;
+    color: var(--yellow-soft);
+    letter-spacing: 1.5px;
+    font-weight: 700;
+}
+
+/* ===== コントロールパネル ===== */
+
+.controls {
+    background: var(--card);
+    border-radius: 18px;
+    margin-top: 14px;
+    padding: 15px 15px 17px;
+    box-shadow: 0 6px 20px #15314c0d;
+    border: 1px solid var(--line);
+}
+
+.seg-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin: 0 0 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.seg-label .step {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: #fff;
+    font-size: 10px;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+}
+
+.block + .block { margin-top: 15px; }
+
+/* 男女トグル */
+.sex-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+
+.sex-btn {
+    border: 2px solid var(--line);
+    background: #f7f9fc;
+    border-radius: 14px;
+    padding: 13px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    font-weight: 900;
+    font-size: 17px;
+    color: var(--muted);
+    transition: all 0.15s;
+}
+
+.sex-btn .ico {
+    width: 26px;
+    height: 26px;
+}
+
+.sex-btn .ico svg { width: 100%; height: 100%; }
+
+.sex-btn.on.male {
+    border-color: var(--male);
+    background: var(--male-bg);
+    color: var(--male);
+    box-shadow: 0 4px 12px #1f6fd422;
+}
+
+.sex-btn.on.female {
+    border-color: var(--female);
+    background: var(--female-bg);
+    color: var(--female);
+    box-shadow: 0 4px 12px #d6367f22;
+}
+
+/* 駅・方向 行 */
+.station-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+    align-items: stretch;
+}
+
+.station-pick {
+    border: 2px solid var(--line);
+    background: #f7f9fc;
+    border-radius: 14px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    min-width: 0;
+}
+
+.station-pick .pk-name {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--navy);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.station-pick .pk-id {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--navy);
+    border: 2px solid var(--yellow);
+    border-radius: 6px;
+    padding: 0 5px;
+    margin-right: 8px;
+}
+
+.station-pick .pk-caret {
+    color: var(--muted);
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.dir-btn {
+    border: 2px solid var(--navy);
+    background: var(--navy);
+    color: #fff;
+    border-radius: 14px;
+    padding: 0 15px;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+
+.dir-btn .dir-sub {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--yellow-soft);
+}
+
+.dir-btn .swap { font-size: 15px; }
+
+/* 号車タップ（列車図型） */
+.carpick-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0 0 7px;
+}
+
+.carpick {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+}
+
+.carcell {
+    aspect-ratio: 1 / 1.25;
+    border: 2px solid var(--line);
+    background: #f5f8fb;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--navy-2);
+    padding: 0;
+    transition: all 0.12s;
+}
+
+.carcell.on {
+    background: var(--current);
+    border-color: var(--current);
+    color: #fff;
+    box-shadow: 0 4px 10px #e0263c33;
+    transform: translateY(-1px);
+}
+
+.carpick-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    gap: 10px;
+}
+
+.door-mini {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+}
+
+.door-chip {
+    border: 2px solid var(--line);
+    background: #f5f8fb;
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--navy-2);
+}
+
+.door-chip.on {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: #fff;
+}
+
+.car-reset {
+    font-size: 12px;
+    color: var(--male);
+    background: none;
+    border: none;
+    font-weight: 700;
+    text-decoration: underline;
+    padding: 2px;
+}
+
+/* 残り時間チップ */
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.chip {
+    border: 2px solid var(--line);
+    background: #f7f9fc;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--navy-2);
+    transition: all 0.12s;
+}
+
+.chip.on {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: #fff;
+}
+
+.move-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 11px;
+    font-size: 13px;
+    color: var(--navy-2);
+    font-weight: 700;
+}
+
+.switch {
+    position: relative;
+    width: 44px;
+    height: 26px;
+    flex-shrink: 0;
+}
+
+.switch input { display: none; }
+
+.switch .track {
+    position: absolute;
+    inset: 0;
+    background: #ccd6e0;
+    border-radius: 999px;
+    transition: background 0.15s;
+}
+
+.switch .thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+    transition: left 0.15s;
+    box-shadow: 0 1px 3px #0003;
+}
+
+.switch input:checked + .track { background: var(--green); }
+.switch input:checked + .track + .thumb { left: 21px; }
+
+.more-toggle {
+    margin-top: 13px;
+    width: 100%;
+    background: none;
+    border: 1px dashed var(--line);
+    border-radius: 11px;
+    padding: 9px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.more-body { display: none; margin-top: 11px; }
+.more-body.open { display: block; }
+
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    padding: 6px 0;
+    font-weight: 600;
+}
+
+.check-row input { width: 19px; height: 19px; accent-color: var(--navy); }
+
+.range-wrap { margin-bottom: 10px; }
+
+.range-wrap select {
+    width: 100%;
+    font: inherit;
+    padding: 10px;
+    border: 2px solid var(--line);
+    border-radius: 11px;
+    background: #f7f9fc;
+    font-weight: 700;
+}
+
+/* ===== カウントダウン帯 ===== */
+.countbar {
+    display: none;
+    margin-top: 13px;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 13px;
+    padding: 11px 15px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.countbar.show { display: flex; }
+
+.countbar .cb-label {
+    font-size: 12px;
+    color: var(--yellow-soft);
+    font-weight: 700;
+}
+
+.countbar .cb-val {
+    font-size: 26px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+}
+
+.countbar .cb-val.soon { color: var(--yellow); }
+
+/* ===== 結果 ===== */
+.result-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 22px 4px 10px;
+}
+
+.result-head h2 {
+    font-size: 16px;
+    margin: 0;
+    font-weight: 900;
+}
+
+.result-head .cnt { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+.note-line {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0 4px 12px;
+}
+
+.empty {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.warnbox {
+    background: #fff5e2;
+    color: #8a560b;
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 0 0 12px;
+}
+
+/* 比較カード */
+.clist { display: flex; flex-direction: column; gap: 11px; }
+
+.ccard {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px #15314c09;
+}
+
+.ccard.best { border: 2px solid var(--green); }
+
+.crow {
+    width: 100%;
+    border: none;
+    background: #fff;
+    text-align: left;
+    padding: 14px 15px 12px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+        "rank name time"
+        "rank crowd time";
+    column-gap: 12px;
+    row-gap: 2px;
+    align-items: center;
+}
+
+.crank {
+    grid-area: rank;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: #eef2f7;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 15px;
+}
+
+.ccard.best .crank { background: var(--yellow); color: var(--navy); }
+
+.cname { grid-area: name; min-width: 0; }
+
+.cname .nm {
+    font-size: 19px;
+    font-weight: 900;
+    color: var(--navy);
+    line-height: 1.2;
+}
+
+.cname .meta { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+
+.cname .meta .jb {
+    border: 1.5px solid var(--yellow);
+    border-radius: 5px;
+    padding: 0 4px;
+    font-weight: 900;
+    color: var(--navy);
+    margin-right: 5px;
+}
+
+.ctime { grid-area: time; text-align: right; align-self: center; }
+
+.ctime .big {
+    font-size: 25px;
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ctime .big.ref { color: var(--muted); }
+
+.ctime .big .u { font-size: 12px; font-weight: 800; margin: 0 1px; }
+
+.ctime .diff { font-size: 11px; font-weight: 800; color: #a8640d; white-space: nowrap; margin-top: 1px; }
+.ctime .diff.zero { color: var(--green); }
+
+.ccrowd { grid-area: crowd; justify-self: start; margin-top: 2px; }
+
+.crowd-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 999px;
+    padding: 3px 11px 3px 9px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.crowd-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; opacity: 0.9; }
+.crowd-pill .rr { font-size: 10px; font-weight: 700; opacity: 0.85; }
+
+.supply-5c { color: var(--s5); background: var(--s5bg); }
+.supply-4c { color: var(--s4); background: var(--s4bg); }
+.supply-3c { color: var(--s3); background: var(--s3bg); }
+.supply-2c { color: var(--s2); background: var(--s2bg); }
+.supply-1c { color: var(--s1); background: var(--s1bg); }
+
+.cfoot {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    margin-top: 8px;
+    pointer-events: none;
+}
+
+.crow[aria-expanded="true"] .cfoot::after { content: "詳細を閉じる ▲"; }
+.crow[aria-expanded="false"] .cfoot::after { content: "号車・経路・設備を見る ▼"; }
+
+.cdetail { padding: 0 15px; }
+.cdetail[hidden] { display: none; }
+.cdetail.open { padding: 2px 15px 16px; border-top: 1px solid var(--line); }
+
+/* 詳細内：内訳 */
+.bd-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0;
+}
+
+.bd-cell {
+    background: #f5f8fb;
+    border-radius: 12px;
+    padding: 11px 5px;
+    text-align: center;
+}
+
+.bd-ico { width: 24px; height: 24px; margin: 0 auto 4px; color: var(--navy-2); }
+.bd-ico svg { width: 100%; height: 100%; }
+.bd-val { font-size: 17px; font-weight: 900; color: var(--navy); font-variant-numeric: tabular-nums; }
+.bd-val.na { font-size: 13px; color: #9aaabb; }
+.bd-name { font-size: 10px; color: var(--muted); font-weight: 700; }
+
+.detail-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--navy-2);
+    margin: 16px 0 8px;
+}
+
+.door-banner {
+    background: #e9f2fd;
+    color: #0f4e92;
+    border-radius: 11px;
+    padding: 11px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 17px;
+    margin: 6px 0;
+}
+
+/* 列車図 */
+.train {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    margin: 10px 0 4px;
+}
+
+.car {
+    height: 72px;
+    border-radius: 6px;
+    background: #e8edf2;
+    color: #40536b;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    text-align: center;
+}
+
+.car-number { font-weight: 900; font-size: 13px; padding: 2px 0; }
+.car-body { flex: 1; display: flex; flex-direction: column; }
+
+.car-number.current { background: var(--current); color: #fff; }
+.car-number.target { background: var(--near); color: #fff; }
+
+.car-number.current.both {
+    background: linear-gradient(to bottom,
+        var(--current) 0%, var(--current) 50%,
+        var(--near) 50%, var(--near) 100%);
+    color: #fff;
+    text-shadow: 0 1px 2px #0008;
+}
+
+.car-label {
+    font-size: 8px;
+    line-height: 1.1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    font-weight: 800;
+    padding: 1px;
+}
+
+.car-label.current { background: var(--current); color: #fff; }
+.car-label.target { background: var(--near); color: #fff; }
+
+.legend {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    margin: 6px 0 2px;
+    color: var(--muted);
+}
+
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.legend .sw { width: 11px; height: 11px; border-radius: 3px; }
+.legend .sw.cur { background: var(--current); }
+.legend .sw.nr { background: var(--near); }
+
+/* ホーム設備 */
+.platform-strip {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 2px solid #dce4eb;
+}
+
+.platform-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+
+.platform-icon {
+    border: none;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    background: #eef2f6;
+    color: #65798d;
+    border-radius: 6px;
+    padding: 2px;
+}
+
+.platform-icon svg { width: 17px; height: 17px; }
+
+.platform-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 8px 0 2px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.platform-legend-item { display: flex; align-items: center; gap: 4px; }
+.platform-legend-item svg { width: 14px; height: 14px; }
+
+.platform-hint { font-size: 10px; text-align: center; color: var(--muted); margin: 4px 0; }
+
+.platform-message {
+    font-size: 12px;
+    padding: 9px;
+    color: #345474;
+    background: #eef4fa;
+    border-radius: 8px;
+    margin: 6px 0;
+    text-align: center;
+}
+
+/* 設備カード */
+.fx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+
+.fx-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 13px;
+    padding: 13px 10px;
+    text-align: left;
+}
+
+.fx-male { background: var(--male-bg); color: var(--male); }
+.fx-female { background: var(--female-bg); color: var(--female); }
+
+.fx-num { font-size: 30px; font-weight: 900; letter-spacing: -1px; line-height: 1.1; }
+.fx-unit { font-size: 12px; font-weight: 800; margin-left: 2px; }
+.fx-title { font-size: 12px; font-weight: 800; margin-top: 3px; }
+
+.fx-icon {
+    position: absolute;
+    width: 56px; height: 56px;
+    right: -4px; top: 8px;
+    opacity: 0.13;
+}
+.fx-icon svg { width: 100%; height: 100%; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+
+.tag { border-radius: 7px; font-size: 12px; padding: 4px 9px; font-weight: 700; }
+.tag.yes { background: var(--green-bg); color: var(--green); }
+.tag.no { background: #fff0e0; color: #a4520a; }
+.tag.unknown { background: #eef1f4; color: #526476; }
+
+.routeinfo {
+    font-size: 14px;
+    margin: 12px 0;
+    padding-left: 11px;
+    border-left: 4px solid var(--yellow);
+    color: var(--navy-2);
+}
+
+.warn-inline {
+    background: #fff5e2;
+    color: #8a560b;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    border-radius: 10px;
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.detail-row { font-size: 12.5px; color: #415569; padding-top: 5px; }
+
+.station-link {
+    display: block;
+    text-decoration: none;
+    color: var(--male);
+    border: 1px solid #c6dbea;
+    padding: 10px;
+    border-radius: 11px;
+    text-align: center;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.supply-box {
+    margin: 12px 0;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #f7f9fc;
+}
+
+.supply-header { font-size: 12px; color: #455e77; font-weight: 800; margin-bottom: 8px; }
+.supply-note { font-size: 11px; color: var(--muted); margin-top: 7px; line-height: 1.7; }
+.supply-detail { margin-top: 9px; border-top: 1px solid var(--line); padding-top: 7px; }
+.supply-detail summary { font-size: 12px; color: #376080; cursor: pointer; }
+.supply-data { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; font-size: 12px; border-bottom: 1px solid #e5ebf1; }
+.supply-data strong { color: var(--navy); }
+
+.verified { margin-top: 10px; color: var(--muted); font-size: 11px; }
+
+/* データパネル */
+.infopanel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 17px;
+    margin-top: 16px;
+}
+
+.infopanel h2 { font-size: 15px; margin: 0 0 10px; font-weight: 900; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 12px; }
+.stat { background: #f1f5f9; border-radius: 11px; padding: 11px 3px; }
+.stat b { display: block; font-size: 21px; font-weight: 900; }
+.stat span { font-size: 10px; color: var(--muted); }
+
+.infopanel details { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.infopanel summary { font-size: 13px; color: var(--ink); font-weight: 700; cursor: pointer; padding: 4px 0; }
+.infopanel li { margin: 3px 0; }
+.source-link { color: var(--male); }
+
+footer { text-align: center; color: var(--muted); font-size: 11px; padding: 22px 0 6px; }
+
+[hidden] { display: none !important; }
+
+/* 駅ピッカー（ボトムシート） */
+.sheet-back {
+    position: fixed;
+    inset: 0;
+    background: #0a1a2bcc;
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+}
+
+.sheet-back.show { display: flex; }
+
+.sheet {
+    background: #fff;
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto;
+    border-radius: 20px 20px 0 0;
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    animation: slideup 0.2s ease;
+}
+
+@keyframes slideup { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.sheet-head {
+    padding: 15px 18px 10px;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+}
+
+.sheet-head .grip {
+    width: 40px; height: 4px; border-radius: 2px;
+    background: #cdd6df; margin: 0 auto 12px;
+}
+
+.sheet-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
+.sheet-head .x { position: absolute; right: 14px; top: 20px; background: none; border: none; font-size: 22px; color: var(--muted); }
+
+.sheet-list { overflow-y: auto; padding: 8px 12px 24px; }
+
+.sheet-item {
+    width: 100%;
+    border: none;
+    background: #f7f9fc;
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-top: 7px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+}
+
+.sheet-item.on { background: var(--navy); color: #fff; }
+
+.sheet-item .s-jb {
+    font-size: 11px;
+    font-weight: 900;
+    border: 2px solid var(--yellow);
+    border-radius: 6px;
+    padding: 1px 5px;
+    color: var(--navy);
+    flex-shrink: 0;
+}
+
+.sheet-item.on .s-jb { color: var(--yellow); }
+.sheet-item .s-nm { font-size: 17px; font-weight: 800; }
+
+@media (max-width: 400px) {
+    .cname .nm { font-size: 17px; }
+    .ctime .big { font-size: 22px; }
+    .carcell { font-size: 13px; }
+    .sex-btn { font-size: 15px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="topbar-inner">
+        <div class="mark">WC</div>
+        <div class="brandtext">
+            <div class="ttl">トレイントイレ</div>
+            <div class="sub">中央・総武線各駅停車</div>
+        </div>
+    </div>
+</div>
+
+<div class="wrap">
+
+    <section class="controls">
+
+        <!-- 設備：男女トグル -->
+        <div class="block">
+            <div class="seg-label">
+                <span class="step">1</span>どちらのトイレ？
+            </div>
+            <div class="sex-toggle">
+                <button type="button" class="sex-btn male on" id="sexMale" aria-pressed="true">
+                    <span class="ico" id="icoMale"></span>男性
+                </button>
+                <button type="button" class="sex-btn female" id="sexFemale" aria-pressed="false">
+                    <span class="ico" id="icoFemale"></span>女性
+                </button>
+            </div>
+        </div>
+
+        <!-- 駅・方向 -->
+        <div class="block">
+            <div class="seg-label">
+                <span class="step">2</span>次の停車駅と進行方向
+            </div>
+            <div class="station-row">
+                <button type="button" class="station-pick" id="stationPick">
+                    <span style="display:flex;align-items:center;min-width:0;">
+                        <span class="pk-id" id="pickId">JB31</span>
+                        <span class="pk-name" id="pickName">船橋</span>
+                    </span>
+                    <span class="pk-caret">変更 ▸</span>
+                </button>
+                <button type="button" class="dir-btn" id="dirBtn">
+                    <span class="swap">⇄</span>
+                    <span id="dirName">千葉方面</span>
+                    <span class="dir-sub" id="dirSub">下り</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 号車タップ -->
+        <div class="block">
+            <div class="seg-label">
+                <span class="step">3</span>いま乗っている号車
+            </div>
+            <p class="carpick-hint">号車をタップ（分かる場合）。進行方向の左が1号車です。</p>
+            <div class="carpick" id="carPick"></div>
+            <div class="carpick-foot">
+                <div class="door-mini" id="doorMini" hidden>
+                    ドア：
+                    <button type="button" class="door-chip on" data-door="0">中央</button>
+                    <button type="button" class="door-chip" data-door="1">1</button>
+                    <button type="button" class="door-chip" data-door="2">2</button>
+                    <button type="button" class="door-chip" data-door="3">3</button>
+                    <button type="button" class="door-chip" data-door="4">4</button>
+                </div>
+                <button type="button" class="car-reset" id="carReset" hidden>号車不明に戻す</button>
+            </div>
+        </div>
+
+        <!-- 残り時間 -->
+        <div class="block">
+            <div class="seg-label">
+                <span class="step">4</span>次の駅まであと
+            </div>
+            <div class="chips" id="remChips">
+                <button type="button" class="chip on" data-rem="">不明</button>
+                <button type="button" class="chip" data-rem="0">まもなく</button>
+                <button type="button" class="chip" data-rem="30">30秒</button>
+                <button type="button" class="chip" data-rem="60">1分</button>
+                <button type="button" class="chip" data-rem="90">1分30</button>
+                <button type="button" class="chip" data-rem="120">2分</button>
+                <button type="button" class="chip" data-rem="180">3分</button>
+            </div>
+            <div class="move-row">
+                <label class="switch">
+                    <input type="checkbox" id="moveChk">
+                    <span class="track"></span><span class="thumb"></span>
+                </label>
+                車内で別の号車へ移動できる
+            </div>
+        </div>
+
+        <!-- 詳細条件 -->
+        <button type="button" class="more-toggle" id="moreToggle">＋ 検索範囲・設備条件を調整</button>
+        <div class="more-body" id="moreBody">
+            <div class="range-wrap">
+                <label class="seg-label" for="range">検索範囲</label>
+                <select id="range">
+                    <option value="1">次の駅のみ</option>
+                    <option value="3" selected>この先3駅</option>
+                    <option value="5">この先5駅</option>
+                    <option value="10">この先10駅</option>
+                    <option value="16">区間の端まで</option>
+                </select>
+            </div>
+            <label class="check-row"><input type="checkbox" id="wash">温水洗浄便座あり</label>
+            <label class="check-row"><input type="checkbox" id="soap">石鹸あり</label>
+            <label class="check-row"><input type="checkbox" id="bfReq">バリアフリートイレ併設</label>
+            <label class="check-row"><input type="checkbox" id="bfMode">バリアフリートイレを探す</label>
+        </div>
+
+        <!-- カウントダウン -->
+        <div class="countbar" id="countbar">
+            <span class="cb-label">次の駅まで（目安）</span>
+            <span class="cb-val" id="countval">--</span>
+        </div>
+
+    </section>
+
+    <div class="result-head">
+        <h2>到達が早い順</h2>
+        <span class="cnt" id="resultCount"></span>
+    </div>
+    <p class="note-line">条件を変えると自動で並び替わります。掲載トイレはすべて改札内です。</p>
+
+    <section id="results" aria-live="polite"></section>
+
+    <section class="infopanel">
+        <h2>現地調査データ</h2>
+        <div class="stats" id="stats"></div>
+        <details>
+            <summary>到達時間の計算方法</summary>
+            <p>総所要時間 ＝ 次駅までの残り時間 ＋ 駅間の電車移動時間 ＋ 降車後のホーム移動 ＋ 駅構内の実測徒歩時間。</p>
+            <p>ホーム歩行は亀戸駅で1号車1番ドアから10号車4番ドアまで130秒を実測し、1ドア区間あたり約3.33秒としています。駅間の電車移動時間は、駅間距離と列車の加減速（台形／三角形速度プロファイル）から推定した独自モデルで、公開時刻表と概略的な整合を確認した目安です。</p>
+            <p>号車不明のときはホーム移動を計算せず、参考時間として表示します。車内移動は1ドア区間5秒と仮定した試算で、実測値ではありません。</p>
+        </details>
+        <details>
+            <summary>混みやすさの目安について</summary>
+            <p>駅の乗降客数（2024年度・国土数値情報）に対する調査設備数の比を、区間全体の供給水準で基準化した独自指標です。実際の空室状況や待ち時間ではなく、あくまで設備の多寡の目安です。時間帯別需要や男女比、乗換利用は反映していません。</p>
+        </details>
+        <details>
+            <summary>データ・利用上の注意</summary>
+            <ul>
+                <li>JR東日本の公式サービスではありません。現地の案内を優先してください。</li>
+                <li>改札外トイレ・営業時間・清掃・混雑・閉鎖は対象外です。</li>
+                <li>BF設置情報は段差のない経路を保証しません。</li>
+                <li>走ったり無理な車内移動をしたりしないでください。</li>
+            </ul>
+        </details>
+        <details>
+            <summary>オープンデータ・調査データ出典</summary>
+            <p>国土交通省「国土数値情報・駅別乗降客数データ」（2024年度）を加工して作成。
+                <a class="source-link" href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-S12-2024.html" target="_blank" rel="noopener noreferrer">配布元</a>
+                ／
+                <a class="source-link" href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+            </p>
+            <p>トイレ設備・徒歩所要時間・ホーム設備は、御茶ノ水～津田沼間での独自現地調査によります。相対設備供給指数は上記を用いた独自算出で、公的な評価指標ではありません。</p>
+        </details>
+    </section>
+
+    <footer>
+        TRAIN TOILET / Urban Data Challenge 2026<br>
+        Version 3.0｜即時比較UI版
+    </footer>
+
+</div>
+
+<!-- 駅ピッカー -->
+<div class="sheet-back" id="sheetBack">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="次の停車駅を選ぶ">
+        <div class="sheet-head">
+            <div class="grip"></div>
+            <h3>次の停車駅を選ぶ</h3>
+            <button type="button" class="x" id="sheetClose" aria-label="閉じる">×</button>
+        </div>
+        <div class="sheet-list" id="sheetList"></div>
+    </div>
+</div>
+<script>
+const DATA = {
+  "stations": {
+    "18": {
+      "name": "御茶ノ水",
+      "url": "",
+      "passengers": 176728
+    },
+    "19": {
+      "name": "秋葉原",
+      "url": "",
+      "passengers": 442842
+    },
+    "20": {
+      "name": "浅草橋",
+      "url": "",
+      "passengers": 99886
+    },
+    "21": {
+      "name": "両国",
+      "url": "",
+      "passengers": 72096
+    },
+    "22": {
+      "name": "錦糸町",
+      "url": "",
+      "passengers": 194098
+    },
+    "23": {
+      "name": "亀戸",
+      "url": "",
+      "passengers": 110086
+    },
+    "24": {
+      "name": "平井",
+      "url": "",
+      "passengers": 62126
+    },
+    "25": {
+      "name": "新小岩",
+      "url": "https://www.jreast.co.jp/estation/stations/862.html",
+      "passengers": 146776
+    },
+    "26": {
+      "name": "小岩",
+      "url": "https://www.jreast.co.jp/estation/station/info.aspx?StationCD=660",
+      "passengers": 120166
+    },
+    "27": {
+      "name": "市川",
+      "url": "https://www.jreast.co.jp/estation/stations/136.html",
+      "passengers": 112842
+    },
+    "28": {
+      "name": "本八幡",
+      "url": "https://www.jreast.co.jp/estation/stations/1560.html",
+      "passengers": 110278
+    },
+    "29": {
+      "name": "下総中山",
+      "url": "https://www.jreast.co.jp/estation/station/info.aspx?StationCd=816",
+      "passengers": 44298
+    },
+    "30": {
+      "name": "西船橋",
+      "url": "https://www.jreast.co.jp/estation/stations/1171.html",
+      "passengers": 259808
+    },
+    "31": {
+      "name": "船橋",
+      "url": "",
+      "passengers": 258854
+    },
+    "32": {
+      "name": "東船橋",
+      "url": "",
+      "passengers": 40076
+    },
+    "33": {
+      "name": "津田沼",
+      "url": "",
+      "passengers": 178890
+    }
+  },
+  "toilets": [
+    {
+      "id": "18A",
+      "station": 18,
+      "place": "駅構内",
+      "small": 7,
+      "large": 4,
+      "female": 6,
+      "wash": 1,
+      "bf": 1,
+      "soap": 1,
+      "sink": 3,
+      "femaleSink": 3,
+      "note": ""
+    },
+    {
+      "id": "19A",
+      "station": 19,
+      "place": "6番線ホーム",
+      "small": 4,
+      "large": 2,
+      "female": 3,
+      "wash": 0,
+      "bf": 0,
+      "soap": 0,
+      "sink": 2,
+      "femaleSink": null,
+      "note": "千葉方面のみ"
+    },
+    {
+      "id": "19B",
+      "station": 19,
+      "place": "昭和通り改札",
+      "small": 7,
+      "large": 4,
+      "female": 7,
+      "wash": 1,
+      "bf": 1,
+      "soap": 1,
+      "sink": 3,
+      "femaleSink": null,
+      "note": ""
+    },
+    {
+      "id": "19C",
+      "station": 19,
+      "place": "中央・電気街方面",
+      "small": 11,
+      "large": 8,
+      "female": 9,
+      "wash": 0,
+      "bf": 1,
+      "soap": 1,
+      "sink": 3,
+      "femaleSink": null,
+      "note": ""
+    },
+    {
+      "id": "20A",
+      "station": 20,
+      "place": "西口",
+      "small": 2,
+      "large": 1,
+      "female": 2,
+      "wash": 0,
+      "bf": 2,
+      "soap": 1,
+      "sink": 1,
+      "femaleSink": 2,
+      "note": "BFはEV連絡通路付近。利用経路要確認"
+    },
+    {
+      "id": "20B",
+      "station": 20,
+      "place": "東口",
+      "small": 4,
+      "large": 4,
+      "female": 5,
+      "wash": 0,
+      "bf": 0,
+      "soap": 1,
+      "sink": 2,
+      "femaleSink": 3,
+      "note": ""
+    },
+    {
+      "id": "21A",
+      "station": 21,
+      "place": "西口",
+      "small": 3,
+      "large": 3,
+      "female": 4,
+      "wash": 1,
+      "bf": 0,
+      "soap": 0,
+      "sink": 2,
+      "femaleSink": null,
+      "note": ""
+    },
+    {
+      "id": "21B",
+      "station": 21,
+      "place": "東口",
+      "small": 3,
+      "large": 2,
+      "female": 2,
+      "wash": 0,
+      "bf": 0,
+      "soap": 1,
+      "sink": 2,
+      "femaleSink": null,
+      "note": ""
+    },
+    {
+      "id": "22A",
+      "station": 22,
+      "place": "駅構内",
+      "small": 8,
+      "large": 4,
+      "female": 7,
+      "wash": 0,
+      "bf": 1,
+      "soap": 0,
+      "sink": 3,
+      "femaleSink": 4,
+      "note": ""
+    },
+    {
+      "id": "23A",
+      "station": 23,
+      "place": "北口",
+      "small": 6,
+      "large": 4,
+      "female": 6,
+      "wash": 0,
+      "bf": 1,
+      "soap": 1,
+      "sink": 2,
+      "femaleSink": 3,
+      "note": ""
+    },
+    {
+      "id": "23B",
+      "station": 23,
+      "place": "南口",
+      "small": 2,
+      "large": 1,
+      "female": 2,
+      "wash": 0,
+      "bf": 0,
+      "soap": 0,
+      "sink": 2,
+      "femaleSink": 2,
+      "note": ""
+    },
+    {
+      "id": "24A",
+      "station": 24,
+      "place": "駅構内",
+      "small": 5,
+      "large": 3,
+      "female": 4,
+      "wash": 0,
+      "bf": 1,
+      "soap": 1,
+      "sink": 2,
+      "femaleSink": 3,
+      "note": ""
+    },
+    {
+      "id": "25A",
+      "station": 25,
+      "place": "駅構内",
+      "small": 5,
+      "large": 3,
+      "female": 5,
+      "wash": 0,
+      "bf": 1,
+      "soap": 1,
+      "sink": 2,
+      "femaleSink": 2,
+      "note": ""
+    },
+    {
+      "id": "26A",
+      "station": 26,
+      "place": "駅構内",
+      "small": 5,
+      "large": 3,
+      "female": 5,
+      "wash": 1,
+      "bf": 1,
+      "soap": 1,
+      "sink": 2,
+      "femaleSink": 2,
+      "note": ""
+    },
+    {
+      "id": "27A",
+      "station": 27,
+      "place": "駅構内",
+      "small": 6,
+      "large": 6,
+      "female": 8,
+      "wash": 0,
+      "bf": 1,
+      "soap": 1,
+      "sink": 3,
+      "femaleSink": 4,
+      "note": ""
+    },
+    {
+      "id": "28A",
+      "station": 28,
+      "place": "駅構内",
+      "small": 6,
+      "large": 5,
+      "female": 7,
+      "wash": 0,
+      "bf": 1,
+      "soap": 1,
+      "sink": 2,
+      "femaleSink": 4,
+      "note": ""
+    },
+    {
+      "id": "29A",
+      "station": 29,
+      "place": "駅構内",
+      "small": 6,
+      "large": 3,
+      "female": 3,
+      "wash": 0,
+      "bf": 1,
+      "soap": 0,
+      "sink": 3,
+      "femaleSink": 3,
+      "note": ""
+    },
+    {
+      "id": "30A",
+      "station": 30,
+      "place": "駅構内",
+      "small": 10,
+      "large": 7,
+      "female": 8,
+      "wash": 0,
+      "bf": 1,
+      "soap": 1,
+      "sink": 3,
+      "femaleSink": 4,
+      "note": ""
+    },
+    {
+      "id": "31A",
+      "station": 31,
+      "place": "駅構内",
+      "small": 10,
+      "large": 7,
+      "female": 10,
+      "wash": 0,
+      "bf": 1,
+      "soap": 0,
+      "sink": 3,
+      "femaleSink": 4,
+      "note": ""
+    },
+    {
+      "id": "32A",
+      "station": 32,
+      "place": "駅構内",
+      "small": 5,
+      "large": 3,
+      "female": 4,
+      "wash": 0,
+      "bf": 1,
+      "soap": 1,
+      "sink": 2,
+      "femaleSink": 3,
+      "note": ""
+    },
+    {
+      "id": "33A",
+      "station": 33,
+      "place": "駅構内",
+      "small": 7,
+      "large": 9,
+      "female": 10,
+      "wash": 0,
+      "bf": 1,
+      "soap": 0,
+      "sink": 3,
+      "femaleSink": 4,
+      "note": ""
+    }
+  ],
+  "routes": [
+    {
+      "id": "18A",
+      "direction": "B",
+      "doors": [
+        {
+          "car": 8,
+          "door": 3,
+          "pos": 30
+        }
+      ],
+      "seconds": 36,
+      "text": "階段を上がる",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "19A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 7,
+          "door": 2,
+          "pos": 25
+        }
+      ],
+      "seconds": 2,
+      "text": "ホーム上、降車して目の前",
+      "target": "male",
+      "note": ""
+    },
+    {
+      "id": "19A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 6,
+          "door": 4,
+          "pos": 23
+        }
+      ],
+      "seconds": 2,
+      "text": "ホーム上、降車して目の前",
+      "target": "female",
+      "note": "男女共通の記録時間"
+    },
+    {
+      "id": "19B",
+      "direction": "C",
+      "doors": [],
+      "seconds": 75,
+      "text": "階段を下り、直進してさらに下りる",
+      "target": "all",
+      "note": "計測起点のドアは未確認"
+    },
+    {
+      "id": "19B",
+      "direction": "M",
+      "doors": [],
+      "seconds": 75,
+      "text": "階段を下り、直進してさらに下りる",
+      "target": "all",
+      "note": "計測起点のドアは未確認"
+    },
+    {
+      "id": "19C",
+      "direction": "C",
+      "doors": [],
+      "seconds": 140,
+      "text": "階段を下り、直進してさらに下りる",
+      "target": "all",
+      "note": "計測起点のドアは未確認"
+    },
+    {
+      "id": "19C",
+      "direction": "M",
+      "doors": [],
+      "seconds": 125,
+      "text": "階段を下り、直進してさらに下りる",
+      "target": "all",
+      "note": "計測起点のドアは未確認"
+    },
+    {
+      "id": "20A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 9,
+          "door": 1,
+          "pos": 32
+        }
+      ],
+      "seconds": 33,
+      "text": "西口方面の階段へ",
+      "target": "all",
+      "note": "8号車3番ドア付近にEVあり"
+    },
+    {
+      "id": "20A",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 9,
+          "door": 4,
+          "pos": 35
+        },
+        {
+          "car": 8,
+          "door": 2,
+          "pos": 29
+        }
+      ],
+      "seconds": 33,
+      "text": "西口方面の階段へ",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "20B",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 1,
+          "door": 1,
+          "pos": 0
+        }
+      ],
+      "seconds": 40,
+      "text": "階段を下りて改札右",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "20B",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 1,
+          "door": 1,
+          "pos": 0
+        }
+      ],
+      "seconds": 65,
+      "text": "階段を下りて上がり、改札右",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "21A",
+      "direction": "B",
+      "doors": [
+        {
+          "car": 8,
+          "door": 3,
+          "pos": 30
+        }
+      ],
+      "seconds": 23,
+      "text": "階段を下りてすぐ右手",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "21B",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 4,
+          "door": 4,
+          "pos": 15
+        }
+      ],
+      "seconds": 27,
+      "text": "階段を下りてすぐ右手",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "21B",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 5,
+          "door": 1,
+          "pos": 16
+        }
+      ],
+      "seconds": 27,
+      "text": "階段を下りてすぐ右手",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "22A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 5,
+          "door": 2,
+          "pos": 17
+        },
+        {
+          "car": 7,
+          "door": 2,
+          "pos": 25
+        }
+      ],
+      "seconds": 53,
+      "text": "階段を下りて快速線側へ進み左手",
+      "target": "all",
+      "note": "1号車は乗換専用"
+    },
+    {
+      "id": "22A",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 5,
+          "door": 2,
+          "pos": 17
+        },
+        {
+          "car": 7,
+          "door": 3,
+          "pos": 26
+        }
+      ],
+      "seconds": 53,
+      "text": "階段を下りて快速線側へ進み左手",
+      "target": "all",
+      "note": "1号車は乗換専用"
+    },
+    {
+      "id": "23A",
+      "direction": "B",
+      "doors": [
+        {
+          "car": 5,
+          "door": 4,
+          "pos": 19
+        },
+        {
+          "car": 9,
+          "door": 1,
+          "pos": 32
+        }
+      ],
+      "seconds": 40,
+      "text": "階段を下りて壁側",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "23B",
+      "direction": "B",
+      "doors": [
+        {
+          "car": 1,
+          "door": 1,
+          "pos": 0
+        }
+      ],
+      "seconds": 68,
+      "text": "階段を下りて改札右",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "24A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 6,
+          "door": 2,
+          "pos": 21
+        },
+        {
+          "car": 4,
+          "door": 2,
+          "pos": 13
+        }
+      ],
+      "seconds": 35,
+      "text": "階段を下りて改札向かい",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "24A",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 6,
+          "door": 3,
+          "pos": 22
+        },
+        {
+          "car": 4,
+          "door": 3,
+          "pos": 14
+        }
+      ],
+      "seconds": 35,
+      "text": "階段を下りて改札向かい",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "25A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 6,
+          "door": 3,
+          "pos": 22
+        },
+        {
+          "car": 9,
+          "door": 1,
+          "pos": 32
+        }
+      ],
+      "seconds": 25,
+      "text": "階段を下りて壁際",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "25A",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 6,
+          "door": 3,
+          "pos": 22
+        },
+        {
+          "car": 8,
+          "door": 4,
+          "pos": 31
+        }
+      ],
+      "seconds": 25,
+      "text": "階段を下りて壁際",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "26A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 7,
+          "door": 2,
+          "pos": 25
+        },
+        {
+          "car": 4,
+          "door": 3,
+          "pos": 14
+        }
+      ],
+      "seconds": 30,
+      "text": "階段を下りて壁際",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "26A",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 7,
+          "door": 2,
+          "pos": 25
+        },
+        {
+          "car": 4,
+          "door": 4,
+          "pos": 15
+        }
+      ],
+      "seconds": 30,
+      "text": "階段を下りて壁際",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "27A",
+      "direction": "B",
+      "doors": [
+        {
+          "car": 4,
+          "door": 2,
+          "pos": 13
+        },
+        {
+          "car": 7,
+          "door": 1,
+          "pos": 24
+        }
+      ],
+      "seconds": 32,
+      "text": "階段を下りて壁際",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "28A",
+      "direction": "B",
+      "doors": [
+        {
+          "car": 7,
+          "door": 2,
+          "pos": 25
+        },
+        {
+          "car": 4,
+          "door": 3,
+          "pos": 14
+        }
+      ],
+      "seconds": 35,
+      "text": "階段を下りて改札の対面",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "29A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 7,
+          "door": 1,
+          "pos": 24
+        },
+        {
+          "car": 4,
+          "door": 3,
+          "pos": 14
+        }
+      ],
+      "seconds": 29,
+      "text": "階段を下りて壁際",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "29A",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 7,
+          "door": 1,
+          "pos": 24
+        },
+        {
+          "car": 4,
+          "door": 4,
+          "pos": 15
+        }
+      ],
+      "seconds": 29,
+      "text": "階段を下りて壁際",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "30A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 4,
+          "door": 4,
+          "pos": 15
+        }
+      ],
+      "seconds": 36,
+      "text": "階段を上って改札と反対側",
+      "target": "all",
+      "note": "10号車は乗換専用。1・2号車は遠回り"
+    },
+    {
+      "id": "30A",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 4,
+          "door": 2,
+          "pos": 13
+        }
+      ],
+      "seconds": 42,
+      "text": "階段を上って改札と反対側",
+      "target": "all",
+      "note": "10号車は乗換専用。1・2号車は遠回り"
+    },
+    {
+      "id": "31A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 7,
+          "door": 1,
+          "pos": 24
+        },
+        {
+          "car": 4,
+          "door": 3,
+          "pos": 14
+        }
+      ],
+      "seconds": 42,
+      "text": "階段を下りて反対側",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "31A",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 7,
+          "door": 2,
+          "pos": 25
+        },
+        {
+          "car": 5,
+          "door": 1,
+          "pos": 16
+        }
+      ],
+      "seconds": 42,
+      "text": "階段を下りて反対側",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "32A",
+      "direction": "B",
+      "doors": [
+        {
+          "car": 6,
+          "door": 3,
+          "pos": 22
+        },
+        {
+          "car": 4,
+          "door": 2,
+          "pos": 13
+        }
+      ],
+      "seconds": 30,
+      "text": "階段を上って奥",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "33A",
+      "direction": "C",
+      "doors": [
+        {
+          "car": 6,
+          "door": 2,
+          "pos": 21
+        },
+        {
+          "car": 4,
+          "door": 2,
+          "pos": 13
+        }
+      ],
+      "seconds": 37,
+      "text": "階段を上って反対側",
+      "target": "all",
+      "note": ""
+    },
+    {
+      "id": "33A",
+      "direction": "M",
+      "doors": [
+        {
+          "car": 6,
+          "door": 2,
+          "pos": 21
+        },
+        {
+          "car": 4,
+          "door": 2,
+          "pos": 13
+        }
+      ],
+      "seconds": 47,
+      "text": "階段を上って反対側",
+      "target": "all",
+      "note": ""
+    }
+  ],
+  "facilities": [
+    {
+      "station": 18,
+      "direction": "B",
+      "stairs": "8-3（トイレ方面）",
+      "es": "未確認",
+      "ev": "未確認"
+    },
+    {
+      "station": 19,
+      "direction": "C",
+      "stairs": "2-1",
+      "es": "3-3、2-1",
+      "ev": "3-4、1-1"
+    },
+    {
+      "station": 19,
+      "direction": "M",
+      "stairs": "2-4",
+      "es": "3-3、2-4",
+      "ev": "4-1、1-1"
+    },
+    {
+      "station": 20,
+      "direction": "C",
+      "stairs": "西9-1、10-3／東1-1",
+      "es": "なし",
+      "ev": "西8-3"
+    },
+    {
+      "station": 20,
+      "direction": "M",
+      "stairs": "西9-4、8-2／東1-1",
+      "es": "なし",
+      "ev": "西7-4"
+    },
+    {
+      "station": 21,
+      "direction": "C",
+      "stairs": "西8-3／東4-4",
+      "es": "西6-3",
+      "ev": "西8-4"
+    },
+    {
+      "station": 21,
+      "direction": "M",
+      "stairs": "西8-3／東5-1",
+      "es": "西6-4",
+      "ev": "西9-1"
+    },
+    {
+      "station": 22,
+      "direction": "C",
+      "stairs": "5-2、7-2／乗換1-1",
+      "es": "7-3",
+      "ev": "5-4"
+    },
+    {
+      "station": 22,
+      "direction": "M",
+      "stairs": "5-2、7-3／乗換1-1",
+      "es": "7-3",
+      "ev": "5-4"
+    },
+    {
+      "station": 23,
+      "direction": "B",
+      "stairs": "北5-4、9-1／南1-1",
+      "es": "9-1（下降）",
+      "ev": "7-4"
+    },
+    {
+      "station": 24,
+      "direction": "C",
+      "stairs": "6-2、4-2",
+      "es": "6-2",
+      "ev": "4-4"
+    },
+    {
+      "station": 24,
+      "direction": "M",
+      "stairs": "6-3、4-3",
+      "es": "6-3",
+      "ev": "4-4"
+    },
+    {
+      "station": 25,
+      "direction": "C",
+      "stairs": "6-3、9-1",
+      "es": "9-1",
+      "ev": "8-1"
+    },
+    {
+      "station": 25,
+      "direction": "M",
+      "stairs": "6-3、8-4",
+      "es": "未確認",
+      "ev": "8-1"
+    },
+    {
+      "station": 26,
+      "direction": "C",
+      "stairs": "7-2、4-3",
+      "es": "7-2",
+      "ev": "5-3"
+    },
+    {
+      "station": 26,
+      "direction": "M",
+      "stairs": "7-2、4-4",
+      "es": "7-3",
+      "ev": "5-4"
+    },
+    {
+      "station": 27,
+      "direction": "B",
+      "stairs": "4-2、7-1",
+      "es": "7-1",
+      "ev": "5-2"
+    },
+    {
+      "station": 28,
+      "direction": "B",
+      "stairs": "7-2、4-3",
+      "es": "7-2",
+      "ev": "5-3"
+    },
+    {
+      "station": 29,
+      "direction": "C",
+      "stairs": "7-1、4-3",
+      "es": "7-1",
+      "ev": "5-1"
+    },
+    {
+      "station": 29,
+      "direction": "M",
+      "stairs": "7-1、4-4",
+      "es": "7-2",
+      "ev": "5-2"
+    },
+    {
+      "station": 30,
+      "direction": "C",
+      "stairs": "4-4／乗換2-2、10-4",
+      "es": "6-4",
+      "ev": "4-3"
+    },
+    {
+      "station": 30,
+      "direction": "M",
+      "stairs": "4-2／乗換1-4、10-4",
+      "es": "6-2",
+      "ev": "4-1"
+    },
+    {
+      "station": 31,
+      "direction": "C",
+      "stairs": "7-1、4-3",
+      "es": "7-1",
+      "ev": "5-2"
+    },
+    {
+      "station": 31,
+      "direction": "M",
+      "stairs": "7-2、5-1",
+      "es": "7-2",
+      "ev": "5-4"
+    },
+    {
+      "station": 32,
+      "direction": "B",
+      "stairs": "6-3、4-2",
+      "es": "6-3",
+      "ev": "5-1"
+    },
+    {
+      "station": 33,
+      "direction": "B",
+      "stairs": "6-2、4-2",
+      "es": "7-3",
+      "ev": "6-3"
+    }
+  ],
+  "travel": {
+    "18": {
+      "C": 115,
+      "M": 115
+    },
+    "19": {
+      "C": 125,
+      "M": 125
+    },
+    "20": {
+      "C": 110,
+      "M": 110
+    },
+    "21": {
+      "C": 145,
+      "M": 145
+    },
+    "22": {
+      "C": 145,
+      "M": 145
+    },
+    "23": {
+      "C": 165,
+      "M": 165
+    },
+    "24": {
+      "C": 160,
+      "M": 160
+    },
+    "25": {
+      "C": 210,
+      "M": 210
+    },
+    "26": {
+      "C": 200,
+      "M": 200
+    },
+    "27": {
+      "C": 170,
+      "M": 170
+    },
+    "28": {
+      "C": 150,
+      "M": 150
+    },
+    "29": {
+      "C": 150,
+      "M": 150
+    },
+    "30": {
+      "C": 200,
+      "M": 200
+    },
+    "31": {
+      "C": 160,
+      "M": 160
+    },
+    "32": {
+      "C": 155,
+      "M": 155
+    }
+  },
+  "walk": 3.3333333333333335,
+  "date": "2026-12-26",
+  "supply": {
+    "stations": {
+      "18": {
+        "name": "御茶ノ水",
+        "passengers": 176728,
+        "locations": 1,
+        "small": {
+          "count": 7,
+          "per10000": 0.3960889049839301,
+          "index": 0.7888824801436087
+        },
+        "large": {
+          "count": 4,
+          "per10000": 0.22633651713367434,
+          "index": 0.6394927746014635
+        },
+        "female": {
+          "count": 6,
+          "per10000": 0.3395047757005115,
+          "index": 0.7050817771246904
+        }
+      },
+      "19": {
+        "name": "秋葉原",
+        "passengers": 442842,
+        "locations": 3,
+        "small": {
+          "count": 22,
+          "per10000": 0.4967911806016593,
+          "index": 0.9894492214630671
+        },
+        "large": {
+          "count": 14,
+          "per10000": 0.31613984220105595,
+          "index": 0.8932237157816696
+        },
+        "female": {
+          "count": 19,
+          "per10000": 0.429046928701433,
+          "index": 0.891042461286476
+        }
+      },
+      "20": {
+        "name": "浅草橋",
+        "passengers": 99886,
+        "locations": 2,
+        "small": {
+          "count": 6,
+          "per10000": 0.6006847806499409,
+          "index": 1.196372060870704
+        },
+        "large": {
+          "count": 5,
+          "per10000": 0.5005706505416174,
+          "index": 1.4143158083936618
+        },
+        "female": {
+          "count": 7,
+          "per10000": 0.7007989107582644,
+          "index": 1.4554155840221954
+        }
+      },
+      "21": {
+        "name": "両国",
+        "passengers": 72096,
+        "locations": 2,
+        "small": {
+          "count": 6,
+          "per10000": 0.8322237017310253,
+          "index": 1.6575235751238788
+        },
+        "large": {
+          "count": 5,
+          "per10000": 0.6935197514425211,
+          "index": 1.959475544235593
+        },
+        "female": {
+          "count": 6,
+          "per10000": 0.8322237017310253,
+          "index": 1.7283579159411382
+        }
+      },
+      "22": {
+        "name": "錦糸町",
+        "passengers": 194098,
+        "locations": 1,
+        "small": {
+          "count": 8,
+          "per10000": 0.4121629280054406,
+          "index": 0.8208967955852622
+        },
+        "large": {
+          "count": 4,
+          "per10000": 0.2060814640027203,
+          "index": 0.5822640061709418
+        },
+        "female": {
+          "count": 7,
+          "per10000": 0.36064256200476047,
+          "index": 0.7489806233224506
+        }
+      },
+      "23": {
+        "name": "亀戸",
+        "passengers": 110086,
+        "locations": 2,
+        "small": {
+          "count": 8,
+          "per10000": 0.72670457642207,
+          "index": 1.447363209032104
+        },
+        "large": {
+          "count": 5,
+          "per10000": 0.4541903602637938,
+          "index": 1.2832726126592784
+        },
+        "female": {
+          "count": 8,
+          "per10000": 0.72670457642207,
+          "index": 1.5092163376232193
+        }
+      },
+      "24": {
+        "name": "平井",
+        "passengers": 62126,
+        "locations": 1,
+        "small": {
+          "count": 5,
+          "per10000": 0.8048160190580433,
+          "index": 1.6029362327116286
+        },
+        "large": {
+          "count": 3,
+          "per10000": 0.482889611434826,
+          "index": 1.3643596771452464
+        },
+        "female": {
+          "count": 4,
+          "per10000": 0.6438528152464347,
+          "index": 1.3371502248944864
+        }
+      },
+      "25": {
+        "name": "新小岩",
+        "passengers": 146776,
+        "locations": 1,
+        "small": {
+          "count": 5,
+          "per10000": 0.3406551479805963,
+          "index": 0.6784761568202066
+        },
+        "large": {
+          "count": 3,
+          "per10000": 0.20439308878835777,
+          "index": 0.5774936590609199
+        },
+        "female": {
+          "count": 5,
+          "per10000": 0.3406551479805963,
+          "index": 0.7074708643766255
+        }
+      },
+      "26": {
+        "name": "小岩",
+        "passengers": 120166,
+        "locations": 1,
+        "small": {
+          "count": 5,
+          "per10000": 0.41609107401428025,
+          "index": 0.8287204067160647
+        },
+        "large": {
+          "count": 3,
+          "per10000": 0.24965464440856816,
+          "index": 0.7053759740885573
+        },
+        "female": {
+          "count": 5,
+          "per10000": 0.41609107401428025,
+          "index": 0.8641358087124776
+        }
+      },
+      "27": {
+        "name": "市川",
+        "passengers": 112842,
+        "locations": 1,
+        "small": {
+          "count": 6,
+          "per10000": 0.5317169139150316,
+          "index": 1.0590101174397046
+        },
+        "large": {
+          "count": 6,
+          "per10000": 0.5317169139150316,
+          "index": 1.502316678228418
+        },
+        "female": {
+          "count": 8,
+          "per10000": 0.7089558852200422,
+          "index": 1.4723559467537772
+        }
+      },
+      "28": {
+        "name": "本八幡",
+        "passengers": 110278,
+        "locations": 1,
+        "small": {
+          "count": 6,
+          "per10000": 0.5440795081521246,
+          "index": 1.0836324531831476
+        },
+        "large": {
+          "count": 5,
+          "per10000": 0.4533995901267705,
+          "index": 1.2810383651971318
+        },
+        "female": {
+          "count": 7,
+          "per10000": 0.6347594261774788,
+          "index": 1.3182651211088434
+        }
+      },
+      "29": {
+        "name": "下総中山",
+        "passengers": 44298,
+        "locations": 1,
+        "small": {
+          "count": 6,
+          "per10000": 1.3544629554381689,
+          "index": 2.6976572231733074
+        },
+        "large": {
+          "count": 3,
+          "per10000": 0.6772314777190844,
+          "index": 1.913454542018276
+        },
+        "female": {
+          "count": 3,
+          "per10000": 0.6772314777190844,
+          "index": 1.4064708599450575
+        }
+      },
+      "30": {
+        "name": "西船橋",
+        "passengers": 259808,
+        "locations": 1,
+        "small": {
+          "count": 10,
+          "per10000": 0.38489961817957874,
+          "index": 0.7665969977324996
+        },
+        "large": {
+          "count": 7,
+          "per10000": 0.26942973272570514,
+          "index": 0.7612486465855286
+        },
+        "female": {
+          "count": 8,
+          "per10000": 0.307919694543663,
+          "index": 0.6394860425529227
+        }
+      },
+      "31": {
+        "name": "船橋",
+        "passengers": 258854,
+        "locations": 1,
+        "small": {
+          "count": 10,
+          "per10000": 0.3863181561807042,
+          "index": 0.7694222719636755
+        },
+        "large": {
+          "count": 7,
+          "per10000": 0.2704227093264929,
+          "index": 0.7640542096011382
+        },
+        "female": {
+          "count": 10,
+          "per10000": 0.3863181561807042,
+          "index": 0.8023035656373368
+        }
+      },
+      "32": {
+        "name": "東船橋",
+        "passengers": 40076,
+        "locations": 1,
+        "small": {
+          "count": 5,
+          "per10000": 1.2476295039425092,
+          "index": 2.4848791394710705
+        },
+        "large": {
+          "count": 3,
+          "per10000": 0.7485777023655056,
+          "index": 2.1150366628986323
+        },
+        "female": {
+          "count": 4,
+          "per10000": 0.9981036031540074,
+          "index": 2.072856444550226
+        }
+      },
+      "33": {
+        "name": "津田沼",
+        "passengers": 178890,
+        "locations": 1,
+        "small": {
+          "count": 7,
+          "per10000": 0.3913019173793952,
+          "index": 0.7793483311019045
+        },
+        "large": {
+          "count": 9,
+          "per10000": 0.5031024652020795,
+          "index": 1.4214692151991544
+        },
+        "female": {
+          "count": 10,
+          "per10000": 0.5590027391134217,
+          "index": 1.1609340219100408
+        }
+      }
+    },
+    "totals": {
+      "small": 122,
+      "large": 86,
+      "female": 117
+    },
+    "averages": {
+      "small": 0.5020886062925695,
+      "large": 0.353931312632467,
+      "female": 0.48151120439533307
+    },
+    "totalPassengers": 2429850,
+    "year": 2024
+  }
+};
+const $ = id => document.getElementById(id);
+
+/* ===== 状態 ===== */
+const state = {
+    sex: "male",          // male | female
+    station: 31,          // 次の停車駅 JB番号
+    direction: "C",       // C=千葉方面 / M=三鷹方面
+    car: 0,               // 0=不明
+    door: 0,              // 0=中央/不明
+    remaining: null,      // 残り秒 or null
+    move: false,
+    range: 3,
+    bfMode: false,
+};
+
+/* ===== 汎用 ===== */
+function esc(v) {
+    const d = document.createElement("div");
+    d.textContent = String(v ?? "");
+    return d.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function formatTime(seconds) {
+    if (seconds === null || !Number.isFinite(seconds)) return "未計算";
+    const s = Math.round(seconds);
+    if (s < 60) return `${s}秒`;
+    const m = Math.floor(s / 60), sec = s % 60;
+    return `${m}分${String(sec).padStart(2, "0")}秒`;
+}
+
+function bigUnit(seconds) {
+    const s = Math.round(seconds);
+    if (s < 60) return `${s}<span class="u">秒</span>`;
+    const m = Math.floor(s / 60), sec = s % 60;
+    if (sec === 0) return `${m}<span class="u">分</span>`;
+    return `${m}<span class="u">分</span>${String(sec).padStart(2, "0")}<span class="u">秒</span>`;
+}
+
+function clock(seconds) {
+    const s = Math.max(0, Math.round(seconds));
+    const m = Math.floor(s / 60), sec = s % 60;
+    return `${m}:${String(sec).padStart(2, "0")}`;
+}
+
+/* ===== 計算ロジック（Ver.2.x から移植・不変） ===== */
+function currentPosition() {
+    if (!state.car) return null;
+    return 4 * (state.car - 1) + (state.door ? state.door - 1 : 1.5);
+}
+
+function getTravel(start, end) {
+    if (start === end) return 0;
+    const step = state.direction === "C" ? 1 : -1;
+    let seconds = 0;
+    for (let n = start; n !== end; n += step) {
+        const key = step === 1 ? n : n - 1;
+        const seg = DATA.travel[key]?.[state.direction];
+        if (typeof seg !== "number" || seg <= 0) return null;
+        seconds += seg;
+    }
+    return seconds;
+}
+
+function getOptions(start, station) {
+    const current = currentPosition();
+    const travel = getTravel(start, station);
+    const remaining = state.remaining;
+    let movable = 0;
+    if (state.move && remaining !== null && current !== null && travel !== null) {
+        const available = remaining + (travel ?? 0);
+        movable = Math.floor(Math.max(0, available - 10) / 5);
+    }
+    return { current, travel, movable, type: fixtureType() };
+}
+
+// 検索対象の設備種別。BFモードを除き個室固定（男=large / 女=female）。
+function fixtureType() {
+    if (state.bfMode) return "bf";
+    return state.sex === "female" ? "female" : "large";
+}
+
+function matches(toilet) {
+    const type = fixtureType();
+    if (type === "bf" && toilet.bf !== 1) return false;
+    if (type !== "bf" && !(toilet[type] > 0)) return false;
+    if ($("wash").checked && toilet.wash !== 1) return false;
+    if ($("soap").checked && toilet.soap !== 1) return false;
+    if ($("bfReq").checked && toilet.bf !== 1) return false;
+    return true;
+}
+
+function evaluateRoute(route, options) {
+    const current = options.current;
+    const usable = current !== null && route.doors.length > 0 && options.type !== "bf";
+    let target = null, extra = null, moved = 0, after = null, total = null;
+    if (usable) {
+        target = [...route.doors].sort((a, b) =>
+            Math.abs(a.pos - current) - Math.abs(b.pos - current))[0];
+        const gap = Math.abs(target.pos - current);
+        moved = Math.min(gap, options.movable);
+        extra = Math.max(0, gap - moved) * DATA.walk;
+        after = route.seconds + extra;
+        if (options.travel !== null) total = options.travel + after;
+    }
+    return { route, target, moved, extra, after, total, travel: options.travel };
+}
+
+function getToilets(station, options) {
+    const equipment = DATA.toilets.filter(t => t.station === station && matches(t));
+    const targetType = options.type === "female" ? "female" : "male";
+    const results = [];
+    for (const toilet of equipment) {
+        const routes = DATA.routes.filter(r =>
+            r.id === toilet.id &&
+            (r.direction === "B" || r.direction === state.direction) &&
+            (r.target === "all" || r.target === targetType));
+        if (!routes.length) continue;
+        const paths = routes.map(r => evaluateRoute(r, options));
+        paths.sort((a, b) => (a.after ?? a.route.seconds) - (b.after ?? b.route.seconds));
+        results.push({ toilet, ...paths[0] });
+    }
+    results.sort((a, b) => {
+        if (a.after !== null && b.after !== null) return a.after - b.after;
+        if (a.after !== null) return -1;
+        if (b.after !== null) return 1;
+        return a.route.seconds - b.route.seconds;
+    });
+    return results;
+}
+
+function doorText(d) { return `${d.car}号車${d.door}番ドア`; }
+
+// 到達時間情報。残り時間の二重加算を避けるため、ここだけで合計する。
+function arrivalInfo(item) {
+    const remaining = state.remaining;
+    const train = (item.total !== null && item.after !== null)
+        ? item.total - item.after : (item.travel ?? null);
+    const station = item.route.seconds;
+    let headSeconds = null, head = "", reference = false;
+    if (item.total !== null) {
+        if (remaining !== null) { headSeconds = remaining + item.total; head = "現在から到達まで"; }
+        else { headSeconds = item.total; head = "次駅到着から"; }
+    } else if (train !== null) {
+        headSeconds = train + station; head = "参考時間（ホーム移動を含まず）"; reference = true;
+    } else {
+        headSeconds = station; head = "構内の実測時間"; reference = true;
+    }
+    return { headSeconds, head, reference, train,
+        platform: item.after !== null ? item.extra : null, station, remaining };
+}
+
+function getSupplyLevel(index) {
+    if (index >= 1.5) return [5, "余裕あり"];
+    if (index >= 1.2) return [4, "やや余裕"];
+    if (index >= 0.8) return [3, "標準"];
+    if (index >= 0.6) return [2, "やや混みやすい"];
+    return [1, "混みやすい"];
+}
+
+function stationCrowd(n) {
+    const type = fixtureType();
+    const st = DATA.supply.stations[String(n)];
+    const key = (type === "female") ? "female" : (type === "large" ? "large" : null);
+    if (!st || !key) return null;
+    const d = st[key];
+    if (!d || !Number.isFinite(d.index)) return null;
+    const [level, label] = getSupplyLevel(d.index);
+    return { level, label, index: d.index };
+}
+
+/* ===== アイコン ===== */
+function sexIcon(sex) {
+    if (sex === "female") {
+        return `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="3.2"/><path d="M12 8.5c-2.3 0-3.6 1.6-4.1 3.6L6.2 18h2.4l.6 4h5.6l.6-4h2.4l-1.7-5.9C15.6 10.1 14.3 8.5 12 8.5z"/></svg>`;
+    }
+    return `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="4.5" r="3"/><path d="M8.5 8h7a2 2 0 0 1 2 2v6h-2.3v6H8.8v-6H6.5v-6a2 2 0 0 1 2-2z"/></svg>`;
+}
+
+function breakdownIcon(type) {
+    if (type === "train") return `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3l2 3h-2l-2-3H8l-2 3H4l2-3a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zM6 6v4h5V6H6zm7 0v4h5V6h-5zM8 12.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>`;
+    if (type === "platform") return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2" fill="currentColor" stroke="none"/><path d="M13 7l-3 4 3 2v5"/><path d="M10 11l-3 1-2 4"/><path d="M13 13l3 1 2 3"/></svg>`;
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7a3 3 0 0 0 3 3v8"/><path d="M7 6h3"/><path d="M17 3c-1.5 0-2.5 1.2-2.5 3S15.5 12 17 12s2.5-1.2 2.5-3S18.5 3 17 3z"/><path d="M17 12v9"/></svg>`;
+}
+
+function fixtureIcon(type) {
+    if (type === "small") return `<svg viewBox="0 0 64 64" fill="currentColor"><rect x="17" y="4" width="30" height="8" rx="3"/><rect x="29" y="10" width="6" height="7"/><path d="M14 17 Q14 13 19 13 H45 Q50 13 50 17 V34 Q50 47 40 53 H24 Q14 47 14 34 Z"/><path d="M21 21 H43 V34 Q43 43 36 46 H28 Q21 43 21 34 Z" fill="white"/><circle cx="32" cy="40" r="3"/><rect x="27" y="51" width="10" height="9" rx="3"/></svg>`;
+    return `<svg viewBox="0 0 64 64" fill="currentColor"><rect x="7" y="5" width="17" height="25" rx="3"/><rect x="5" y="3" width="21" height="5" rx="2"/><rect x="20" y="25" width="38" height="6" rx="3"/><path d="M11 31 H58 Q57 43 43 47 L40 55 H21 L23 45 Q11 41 11 31 Z"/><rect x="18" y="54" width="26" height="6" rx="2"/><circle cx="17" cy="14" r="2" fill="white"/></svg>`;
+}
+
+function platformIcon(type) {
+    if (type === "stairs") return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 20 H7 V15 H12 V10 H17 V5 H22"/></svg>`;
+    if (type === "es") return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17 H6 L16 7 H21 Q23 7 23 9 Q23 11 21 11 H18 L8 21 H3 Q1 21 1 19 Q1 17 2 17 Z"/><circle cx="8" cy="4" r="1.7" fill="currentColor"/></svg>`;
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="14" rx="2"/><path d="M12 8 V22"/><path d="M8 6 V1"/><path d="M5 4 L8 1 L11 4"/><path d="M16 1 V6"/><path d="M13 3 L16 6 L19 3"/></svg>`;
+}
+
+/* ===== タグ ===== */
+function tag(label, value) {
+    const state2 = value === 1 ? "あり" : value === 0 ? "なし" : value === 2 ? "条件付き" : "未確認";
+    const cls = value === 1 ? "yes" : value === 0 ? "no" : "unknown";
+    return `<span class="tag ${cls}">${esc(label)}：${state2}</span>`;
+}
+
+/* ===== 詳細パーツ ===== */
+function breakdownCell(type, name, seconds) {
+    const v = (seconds === null || !Number.isFinite(seconds))
+        ? `<div class="bd-val na">未計算</div>`
+        : `<div class="bd-val">${formatTime(seconds)}</div>`;
+    return `<div class="bd-cell"><div class="bd-ico">${breakdownIcon(type)}</div>${v}<div class="bd-name">${esc(name)}</div></div>`;
+}
+
+function breakdownGrid(item) {
+    const info = arrivalInfo(item);
+    return `<div class="bd-grid">
+        ${breakdownCell("train", "電車移動", info.train)}
+        ${breakdownCell("platform", "ホーム移動", info.platform)}
+        ${breakdownCell("station", "構内移動", info.station)}
+    </div>`;
+}
+
+function getFacilityPositions(n) {
+    const data = DATA.facilities.find(f => f.station === n &&
+        (f.direction === state.direction || f.direction === "B"));
+    const positions = Array.from({ length: 10 }, () => []);
+    if (!data) return positions;
+    const labels = { stairs: "階段", es: "エスカレーター", ev: "エレベーター" };
+    for (const type of ["stairs", "es", "ev"]) {
+        const raw = String(data[type] ?? "");
+        for (const m of raw.matchAll(/(10|[1-9])-([1-4])/g)) {
+            const car = Number(m[1]), door = Number(m[2]);
+            const ex = positions[car - 1].find(i => i.type === type);
+            if (ex) { if (!ex.doors.includes(door)) ex.doors.push(door); }
+            else positions[car - 1].push({ type, car, doors: [door], label: labels[type], detail: raw });
+        }
+    }
+    return positions;
+}
+
+function platformStrip(n) {
+    const positions = getFacilityPositions(n);
+    if (!positions.some(i => i.length)) return "";
+    let html = `<div class="platform-strip">`;
+    for (const items of positions) {
+        html += `<div class="platform-cell">`;
+        for (const item of items) {
+            const doors = item.doors.join("・");
+            const msg = `${item.car}号車${doors}番ドア付近｜${item.label}｜記録：${item.detail}`;
+            html += `<button type="button" class="platform-icon" title="${esc(msg)}" data-info="${esc(msg)}">${platformIcon(item.type)}</button>`;
+        }
+        html += `</div>`;
+    }
+    html += `</div>
+        <div class="platform-legend">
+            <span class="platform-legend-item">${platformIcon("stairs")}階段</span>
+            <span class="platform-legend-item">${platformIcon("es")}ES</span>
+            <span class="platform-legend-item">${platformIcon("ev")}EV</span>
+        </div>
+        <div class="platform-hint">設備をタップするとドア位置が出ます</div>
+        <div class="platform-message" hidden></div>`;
+    return html;
+}
+
+function trainMap(route, target) {
+    if (!route.doors.length) return "";
+    const current = state.car;
+    const targetCars = target ? [target.car] : route.doors.map(d => d.car);
+    let html = `<div class="train">`;
+    for (let i = 1; i <= 10; i++) {
+        const here = i === current, near = targetCars.includes(i);
+        let labels = "", numClass = "";
+        if (here) { labels += `<div class="car-label current">現在地</div>`; numClass = "current"; }
+        if (near) { labels += `<div class="car-label target">トイレ最寄り</div>`; if (!here) numClass = "target"; }
+        html += `<div class="car"><div class="car-number ${numClass} ${here && near ? "both" : ""}">${i}</div><div class="car-body">${labels}</div></div>`;
+    }
+    html += `</div>`;
+    return html;
+}
+
+function fixtureGrid(t) {
+    const maleNum = t.large === null ? "－" : t.large;
+    const femNum = t.female === null ? "－" : t.female;
+    return `<div class="fx-grid">
+        <div class="fx-card fx-male"><div class="fx-icon">${fixtureIcon("large")}</div><div><span class="fx-num">${esc(maleNum)}</span><span class="fx-unit">室</span></div><div class="fx-title">男性個室</div></div>
+        <div class="fx-card fx-female"><div class="fx-icon">${fixtureIcon("large")}</div><div><span class="fx-num">${esc(femNum)}</span><span class="fx-unit">室</span></div><div class="fx-title">女性個室</div></div>
+    </div>`;
+}
+
+function supplyBox(n) {
+    const station = DATA.supply.stations[String(n)];
+    const type = fixtureType();
+    const labels = { small: "男性小便器", large: "男性個室", female: "女性個室" };
+    if (!station || !labels[type]) return "";
+    const item = station[type];
+    if (!item || !Number.isFinite(item.index)) return "";
+    const name = labels[type];
+    const unit = type === "small" ? "基" : "室";
+    const [level, label] = getSupplyLevel(item.index);
+    const avg = DATA.supply.averages[type];
+    const pax = station.passengers.toLocaleString("ja-JP");
+    const multi = station.locations > 1
+        ? `<div class="supply-note">駅内${station.locations}か所の合計です。進行方向で利用可能な設備が異なる場合があります。</div>` : "";
+    return `<div class="supply-box">
+        <div class="supply-header">${name}の混みやすさの目安</div>
+        <span class="crowd-pill supply-${level}c"><span class="dot"></span>${label}<span class="rr">区間${item.index.toFixed(2)}倍</span></span>
+        <div class="supply-note">※乗降客数と設備数から推定した目安です。実際の空室・待ち時間ではありません。</div>
+        ${multi}
+        <details class="supply-detail">
+            <summary>乗降客数・算出根拠</summary>
+            <div class="supply-data"><span>1日平均乗降客数</span><strong>${pax}人</strong></div>
+            <div class="supply-data"><span>調査トイレ</span><strong>${station.locations}か所</strong></div>
+            <div class="supply-data"><span>駅全体の${name}</span><strong>${item.count}${unit}</strong></div>
+            <div class="supply-data"><span>乗降客1万人当たり</span><strong>${item.per10000.toFixed(3)}${unit}</strong></div>
+            <div class="supply-data"><span>区間基準／万人</span><strong>${avg.toFixed(3)}${unit}</strong></div>
+            <div class="supply-note">出典：国土交通省 国土数値情報・駅別乗降客数（2024年度）および独自現地調査</div>
+        </details>
+    </div>`;
+}
+
+function stationLink(n) {
+    const s = DATA.stations[n];
+    if (!s.url) return "";
+    return `<a class="station-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">公式情報・駅構内図を見る ↗</a>`;
+}
+
+// 1トイレの詳細（展開内）
+function toiletDetail(item) {
+    const t = item.toilet, r = item.route;
+    const doors = item.target ? doorText(item.target) : r.doors.map(doorText).join("／");
+    let html = `<div class="detail-title">${esc(t.place)}トイレ</div>`;
+
+    if (fixtureType() === "bf") {
+        html += `<div class="warn-inline">バリアフリートイレの設置情報です。段差のない経路と所要時間は未調査のため表示しません。</div>`;
+    } else {
+        html += breakdownGrid(item);
+        if (item.moved > 0) html += `<div class="supply-note">車内での事前移動を仮定した試算です。</div>`;
+        if (doors) {
+            html += `<div class="door-banner">${esc(doors)}</div>`;
+            html += trainMap(r, item.target);
+            html += platformStrip(t.station);
+            html += `<div class="legend"><span><span class="sw cur"></span>現在地</span><span><span class="sw nr"></span>トイレ最寄り</span></div>`;
+            if (r.doors.length > 1 && item.target)
+                html += `<div class="supply-note">利用できるドア：${esc(r.doors.map(doorText).join("、"))}</div>`;
+        }
+        if (item.target && item.target.car === state.car)
+            html += `<div class="supply-note" style="color:#0a7d57;font-weight:800;">現在の号車が最寄りです。</div>`;
+        if (r.text) html += `<div class="routeinfo">${esc(r.text)}</div>`;
+    }
+
+    html += fixtureGrid(t);
+    html += `<div class="tags">${tag("温水洗浄", t.wash)}${tag("石鹸", t.soap)}${tag("BF", t.bf)}</div>`;
+    html += `<div class="detail-row">洗面台：${esc(t.sink ?? "未確認")} ／ 女性：${esc(t.femaleSink ?? "未確認")}</div>`;
+    if (r.note || t.note) html += `<div class="warn-inline">${esc(r.note)} ${esc(t.note)}</div>`;
+    return html;
+}
+
+/* ===== 比較カード ===== */
+let uidSeq = 0;
+
+function compareCard(group, bestSeconds) {
+    const s = DATA.stations[group.n];
+    const lead = { n: group.n, offset: group.offset, ...group.items[0] };
+    const info = arrivalInfo(lead);
+    const isBest = bestSeconds !== null && Number.isFinite(info.headSeconds)
+        && Math.round(info.headSeconds) === Math.round(bestSeconds);
+    const where = group.offset === 1 ? "次の駅" : `${group.offset}駅先`;
+    const uid = `d${uidSeq++}`;
+
+    let diff = "";
+    if (bestSeconds !== null && Number.isFinite(info.headSeconds)) {
+        const d = Math.round(info.headSeconds - bestSeconds);
+        diff = d <= 0 ? `<div class="diff zero">最短</div>` : `<div class="diff">+${formatTime(d)}</div>`;
+    }
+
+    const crowd = stationCrowd(group.n);
+    const crowdHTML = crowd
+        ? `<div class="ccrowd"><span class="crowd-pill supply-${crowd.level}c"><span class="dot"></span>${crowd.label}<span class="rr">${crowd.index.toFixed(2)}倍</span></span></div>`
+        : `<div class="ccrowd"></div>`;
+
+    const rank = isBest ? "🥇" : group.offset;
+    const detail = group.items.map(toiletDetail).join("")
+        + supplyBox(group.n) + stationLink(group.n)
+        + `<div class="verified">現地調査日：${esc(DATA.date)}</div>`;
+
+    return `<div class="ccard ${isBest ? "best" : ""}">
+        <button type="button" class="crow" aria-expanded="false" data-detail="${uid}">
+            <span class="crank">${rank}</span>
+            <span class="cname"><span class="nm">${esc(s.name)}</span><span class="meta"><span class="jb">JB${group.n}</span>${where}</span></span>
+            <span class="ctime"><span class="big ${info.reference ? "ref" : ""}"${(!info.reference && lead.total !== null && state.remaining !== null) ? ` data-base="${lead.total}"` : ""}>約${bigUnit(info.headSeconds)}</span>${diff}</span>
+            ${crowdHTML}
+            <span class="cfoot"></span>
+        </button>
+        <div class="cdetail" id="${uid}" hidden>${detail}</div>
+    </div>`;
+}
+
+/* ===== 検索（即時） ===== */
+function run() {
+    const start = state.station;
+    const range = state.range;
+    const step = state.direction === "C" ? 1 : -1;
+
+    const groups = [];
+    let checked = 0;
+    for (let i = 0; i < range; i++) {
+        const n = start + step * i;
+        if (!DATA.stations[n]) break;
+        checked++;
+        const options = getOptions(start, n);
+        const items = getToilets(n, options);
+        if (items.length) groups.push({ n, items, offset: i + 1 });
+    }
+
+    const allItems = groups.flatMap(g => g.items.map(it => ({ n: g.n, offset: g.offset, ...it })));
+    const timedItems = allItems.filter(it => Number.isFinite(it.total));
+    const missingTravel = groups.some(g => getTravel(start, g.n) === null);
+    const comparable = !missingTravel && timedItems.length > 0;
+    const partial = comparable && timedItems.length < allItems.length;
+
+    $("resultCount").textContent = groups.length
+        ? `${groups.length}駅・${allItems.length}か所` : "";
+
+    if (!groups.length) {
+        $("results").innerHTML = `<div class="empty">この条件に合う確認済みトイレが見つかりません。<br>設備・方向・検索範囲を変えてみてください。</div>`;
+        return;
+    }
+
+    const lead = g => arrivalInfo({ n: g.n, offset: g.offset, ...g.items[0] }).headSeconds;
+    const ordered = comparable ? [...groups].sort((a, b) => lead(a) - lead(b)) : groups;
+    const bestSeconds = comparable ? lead(ordered[0]) : null;
+
+    uidSeq = 0;
+    let html = "";
+
+    if (!comparable) {
+        html += `<div class="warnbox">駅間時間や乗車位置が未入力のため、停車順で表示しています。号車と残り時間を選ぶと到達が早い順に並べ替えます。</div>`;
+    } else if (partial) {
+        const names = allItems.filter(it => !Number.isFinite(it.total))
+            .map(it => `${esc(DATA.stations[it.n].name)}・${esc(it.toilet.place)}`);
+        html += `<div class="warnbox">${allItems.length}か所中${timedItems.length}か所で時間を比較しました。基準ドア未確認のため比較対象外：${names.join("、")}。これらの方が早い可能性があります。</div>`;
+    }
+
+    html += `<div class="clist">`;
+    ordered.forEach(g => { html += compareCard(g, bestSeconds); });
+    html += `</div>`;
+
+    $("results").innerHTML = html;
+
+    // カウントダウン中に再描画した場合は、即座に最新値へ合わせる。
+    if (countTimer) tickCountdown();
+}
+
+/* ===== カウントダウン ===== */
+let countTimer = null;
+let countEnd = 0;
+
+function startCountdown() {
+    stopCountdown();
+    if (state.remaining === null) { $("countbar").classList.remove("show"); return; }
+    countEnd = Date.now() + state.remaining * 1000;
+    $("countbar").classList.add("show");
+    tickCountdown();
+    countTimer = setInterval(tickCountdown, 1000);
+}
+
+function stopCountdown() {
+    if (countTimer) { clearInterval(countTimer); countTimer = null; }
+}
+
+function tickCountdown() {
+    const left = (countEnd - Date.now()) / 1000;
+    const el = $("countval");
+
+    // 各駅カードの到達時間も同じ時計で更新する。
+    // 「現在から到達まで」＝ 次駅までの残り（left, 0未満は0扱い）
+    //   ＋ 次駅到着からの時間（data-base）。
+    const liveLeft = Math.max(0, left);
+    document.querySelectorAll(".ctime .big[data-base]").forEach(node => {
+        const base = Number(node.dataset.base);
+        if (!Number.isFinite(base)) return;
+        node.innerHTML = "約" + bigUnit(liveLeft + base);
+    });
+
+    if (left <= 0) {
+        el.textContent = "まもなく到着";
+        el.classList.add("soon");
+        stopCountdown();
+        return;
+    }
+    el.textContent = clock(left);
+    el.classList.toggle("soon", left <= 15);
+}
+
+/* ===== UI 構築 ===== */
+function buildCarPick() {
+    let html = "";
+    for (let i = 1; i <= 10; i++) html += `<button type="button" class="carcell" data-car="${i}">${i}</button>`;
+    $("carPick").innerHTML = html;
+}
+
+function buildSheet() {
+    const nums = Object.keys(DATA.stations).map(Number).sort((a, b) => a - b);
+    let html = "";
+    for (const n of nums) {
+        const s = DATA.stations[n];
+        html += `<button type="button" class="sheet-item ${n === state.station ? "on" : ""}" data-n="${n}"><span class="s-jb">JB${n}</span><span class="s-nm">${esc(s.name)}</span></button>`;
+    }
+    $("sheetList").innerHTML = html;
+}
+
+function refreshStationPick() {
+    const s = DATA.stations[state.station];
+    $("pickId").textContent = `JB${state.station}`;
+    $("pickName").textContent = s.name;
+}
+
+function refreshDirection() {
+    if (state.direction === "C") { $("dirName").textContent = "千葉方面"; $("dirSub").textContent = "下り"; }
+    else { $("dirName").textContent = "三鷹方面"; $("dirSub").textContent = "上り"; }
+}
+
+function refreshCar() {
+    document.querySelectorAll(".carcell").forEach(b => {
+        b.classList.toggle("on", Number(b.dataset.car) === state.car);
+    });
+    const has = state.car > 0;
+    $("doorMini").hidden = !has;
+    $("carReset").hidden = !has;
+    if (!has) { state.door = 0; }
+    document.querySelectorAll(".door-chip").forEach(b =>
+        b.classList.toggle("on", Number(b.dataset.door) === state.door));
+}
+
+function refreshSex() {
+    $("sexMale").classList.toggle("on", state.sex === "male");
+    $("sexFemale").classList.toggle("on", state.sex === "female");
+    $("sexMale").setAttribute("aria-pressed", String(state.sex === "male"));
+    $("sexFemale").setAttribute("aria-pressed", String(state.sex === "female"));
+}
+
+function refreshRemChips() {
+    document.querySelectorAll("#remChips .chip").forEach(b => {
+        const v = b.dataset.rem === "" ? null : Number(b.dataset.rem);
+        b.classList.toggle("on", v === state.remaining);
+    });
+}
+
+/* ===== イベント ===== */
+function bind() {
+    $("sexMale").onclick = () => { state.sex = "male"; refreshSex(); run(); };
+    $("sexFemale").onclick = () => { state.sex = "female"; refreshSex(); run(); };
+
+    $("dirBtn").onclick = () => {
+        state.direction = state.direction === "C" ? "M" : "C";
+        refreshDirection(); run();
+    };
+
+    $("stationPick").onclick = () => { buildSheet(); $("sheetBack").classList.add("show"); };
+    $("sheetClose").onclick = () => $("sheetBack").classList.remove("show");
+    $("sheetBack").onclick = e => { if (e.target === $("sheetBack")) $("sheetBack").classList.remove("show"); };
+    $("sheetList").onclick = e => {
+        const b = e.target.closest(".sheet-item");
+        if (!b) return;
+        state.station = Number(b.dataset.n);
+        refreshStationPick(); $("sheetBack").classList.remove("show"); run();
+    };
+
+    $("carPick").onclick = e => {
+        const b = e.target.closest(".carcell");
+        if (!b) return;
+        const c = Number(b.dataset.car);
+        state.car = (state.car === c) ? 0 : c;  // 同じ号車を再タップで解除
+        refreshCar(); run();
+    };
+    $("carReset").onclick = () => { state.car = 0; state.door = 0; refreshCar(); run(); };
+    $("doorMini").onclick = e => {
+        const b = e.target.closest(".door-chip");
+        if (!b) return;
+        state.door = Number(b.dataset.door);
+        refreshCar(); run();
+    };
+
+    $("remChips").onclick = e => {
+        const b = e.target.closest(".chip");
+        if (!b) return;
+        state.remaining = b.dataset.rem === "" ? null : Number(b.dataset.rem);
+        refreshRemChips(); startCountdown(); run();
+    };
+
+    $("moveChk").onchange = e => { state.move = e.target.checked; run(); };
+
+    $("moreToggle").onclick = () => $("moreBody").classList.toggle("open");
+    $("range").onchange = e => { state.range = Number(e.target.value); run(); };
+    $("wash").onchange = run;
+    $("soap").onchange = run;
+    $("bfReq").onchange = run;
+    $("bfMode").onchange = e => {
+        state.bfMode = e.target.checked;
+        // BFモード中は男女トグルを無効化しないが、設備種別は bf 固定になる
+        run();
+    };
+
+    // 展開トグル（委譲）
+    $("results").addEventListener("click", e => {
+        const row = e.target.closest(".crow");
+        if (row) {
+            const d = document.getElementById(row.dataset.detail);
+            if (!d) return;
+            const open = row.getAttribute("aria-expanded") === "true";
+            row.setAttribute("aria-expanded", String(!open));
+            d.hidden = open;
+            d.classList.toggle("open", !open);
+            return;
+        }
+        const pic = e.target.closest(".platform-icon");
+        if (pic) {
+            const msg = pic.closest(".cdetail").querySelector(".platform-message");
+            if (!msg) return;
+            if (!msg.hidden && msg.textContent === pic.dataset.info) { msg.hidden = true; return; }
+            msg.textContent = pic.dataset.info; msg.hidden = false;
+        }
+    });
+}
+
+/* ===== 初期化 ===== */
+function initialize() {
+    $("icoMale").innerHTML = sexIcon("male");
+    $("icoFemale").innerHTML = sexIcon("female");
+
+    buildCarPick();
+    refreshSex();
+    refreshStationPick();
+    refreshDirection();
+    refreshCar();
+    refreshRemChips();
+
+    const fixtures = DATA.toilets.reduce((s, t) => s + t.small + t.large + t.female, 0);
+    $("stats").innerHTML =
+        `<div class="stat"><b>16</b><span>調査駅数</span></div>`
+        + `<div class="stat"><b>${DATA.toilets.length}</b><span>トイレ箇所</span></div>`
+        + `<div class="stat"><b>${fixtures}</b><span>便器・個室</span></div>`;
+
+    bind();
+    run();
+}
+
+initialize();
+</script>
+</body>
+</html>
